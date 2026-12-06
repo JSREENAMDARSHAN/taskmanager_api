@@ -1,14 +1,60 @@
 spring:
+  application:
+    name: taskmanager
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/taskmanager
-    username: sreenamdarshan2002
-    password: Pubgsam@2002
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
+
     show-sql: true
+    open-in-view: false
 
     properties:
       hibernate:
         format_sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+
+    consumer:
+      group-id: task-manager-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+
+      properties:
+        "[spring.json.value.default.type]": com.darshan.taskmanager.event.TaskEvent
+        "[spring.json.trusted.packages]": com.darshan.taskmanager.event
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+security:
+  jwt:
+    secret: ksOn7XbLXJAdDeOvv7rggJseA/mBDi/4NQ5FEuLS20g=
+    expiration-ms: 3600000
+
+app:
+  kafka:
+    task-topic: task-events
