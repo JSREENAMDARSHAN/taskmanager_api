@@ -10,14 +10,15 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
-
-    show-sql: true
+      ddl-auto: update
+    show-sql: false
     open-in-view: false
-
     properties:
       hibernate:
         format_sql: true
+
+  flyway:
+    enabled: false
 
   data:
     redis:
@@ -26,17 +27,14 @@ spring:
 
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
-
     consumer:
       group-id: task-manager-group
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
-
       properties:
         "[spring.json.value.default.type]": com.darshan.taskmanager.event.TaskEvent
         "[spring.json.trusted.packages]": com.darshan.taskmanager.event
@@ -52,7 +50,7 @@ management:
 
 security:
   jwt:
-    secret: ksOn7XbLXJAdDeOvv7rggJseA/mBDi/4NQ5FEuLS20g=
+    secret: ${JWT_SECRET}
     expiration-ms: 3600000
 
 app:

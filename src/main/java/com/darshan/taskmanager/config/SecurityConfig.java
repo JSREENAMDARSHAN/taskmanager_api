@@ -1,11 +1,12 @@
 package com.darshan.taskmanager.config;
 
-import com.darshan.taskmanager.security.JwtAuthenticationFilter;
 import com.darshan.taskmanager.security.CustomUserDetailsService;
+import com.darshan.taskmanager.security.JwtAuthenticationFilter;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.http.HttpMethod;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -14,10 +15,8 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -75,21 +74,54 @@ public class SecurityConfig {
 
                 .authenticationProvider(authenticationProvider())
 
+                // Return 401 for unauthenticated requests
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) ->
+                                response.sendError(
+                                        HttpServletResponse.SC_UNAUTHORIZED,
+                                        "Unauthorized"
+                                )
+                        )
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                response.sendError(
+                                        HttpServletResponse.SC_FORBIDDEN,
+                                        "Forbidden"
+                                )
+                        )
+                )
+
                 .authorizeHttpRequests(auth -> auth
 
+                        // Public authentication endpoints
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // Public Swagger endpoints
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // Public health endpoints
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/actuator/health",
+                                "/actuator/health/**"
+                        ).permitAll()
+
+                        // Only ADMIN can delete users
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/users/**"
                         ).hasRole("ADMIN")
 
+                        // Authenticated user endpoints
                         .requestMatchers("/api/users/**").authenticated()
 
+                        // Authenticated task endpoints
                         .requestMatchers("/api/tasks/**").authenticated()
 
-                        .requestMatchers("/actuator/health").permitAll()
-
+                        // Everything else requires authentication
                         .anyRequest().authenticated()
                 )
 

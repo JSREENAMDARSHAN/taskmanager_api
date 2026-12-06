@@ -10,8 +10,13 @@ import org.springframework.kafka.listener.CommonErrorHandler;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.util.backoff.FixedBackOff;
-
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 @Configuration
+@ConditionalOnProperty(
+    prefix = "app.kafka",
+    name = "enabled",
+    havingValue = "true"
+)
 public class KafkaConfig {
 
     @Bean

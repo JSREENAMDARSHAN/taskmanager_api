@@ -19,9 +19,6 @@ public record TaskCreateRequest(
 
         LocalDateTime dueDate,
 
-        @NotNull(message = "Creator user ID is required")
-        Long createdById,
-
         Long assignedToId
 ) {
 }
